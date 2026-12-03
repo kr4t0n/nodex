@@ -75,5 +75,8 @@ Enable GitHub Pages for the `gh-pages` branch in repository settings. The
 [chart workflow](../../.github/workflows/helm-publish.yml) creates that branch if
 needed and serves packages from `helm/`. It runs when chart/workflow files change
 on `main`, or manually. Published chart versions are immutable: bump
-[`Chart.yaml`](Chart.yaml)'s `version` for changed content. `appVersion` pins the
-default image for both the app and migration Job; `image.tag` overrides it.
+[`Chart.yaml`](Chart.yaml)'s `version` for changed content. Each new version adds
+only its own index entry, preserving older entries and their `created` timestamps.
+A rerun with an already published version changes neither packages nor the index.
+`appVersion` pins the default image for both the app and migration Job;
+`image.tag` overrides it.
