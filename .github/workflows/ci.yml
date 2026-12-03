@@ -193,9 +193,18 @@ jobs:
           path: ${{ runner.temp }}/nodex-visual-evidence/
           if-no-files-found: ignore
 
+  chart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.17.0
+      - run: scripts/publish-chart.test.sh
+
   verify:
     if: always()
-    needs: [static, consumer, browser]
+    needs: [static, consumer, browser, chart]
     runs-on: ubuntu-latest
     steps:
       # A skipped or cancelled dependency must not satisfy the required check.

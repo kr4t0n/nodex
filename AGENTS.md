@@ -367,8 +367,10 @@ The [ci workflow](.github/workflows/ci.yml) runs on PRs and pushes to `dev`/`mai
 with read-only contents permission and pnpm caching. Its independent `static`
 (history scan, registry tests, shell check, lint, format, types), `consumer`
 (packed CLI, component and CLI smokes) and `browser` (modes, Hearth, site build,
-landing, gallery) jobs each install Chromium and build the registry. `verify`
-always runs and accepts only success from all three, rejecting failures, skips
+landing, gallery) jobs each install Chromium and build the registry. The `chart`
+job runs `scripts/publish-chart.test.sh` with Helm 3.17.0 to check new, repeated and
+first publishes against temporary repositories. `verify`
+always runs and accepts only success from all four, rejecting failures, skips
 and cancellations. Separate `auth-postgres` and PR-only `docker-build` checks are
 not dependencies of `verify`; the latter builds/tests the image without publishing.
 CI verifies the official gitleaks 8.30.1 archive's pinned SHA-256 and scans full
@@ -632,7 +634,10 @@ after independent review and green CI. Release only when requested, including ma
 publication. Preserve the publishing invariants:
 
 - CLI version and release tag must match; app and migration images share the Helm
-  `appVersion`. Published chart versions are immutable.
+  `appVersion`. Published chart versions are immutable. The chart publisher indexes
+  only the new archive, merging existing entries without changing their `created`
+  timestamps or other fields. Repeating a published version changes neither its
+  archive nor the index.
 - Build and pack with pnpm to rewrite workspace references, then publish the exact
   tested tarball with npm for OIDC. Do not restore token-presence guards or token-based
   npmrc generation: they break trusted publishing. Keep package-manager caching disabled.
@@ -666,7 +671,9 @@ For a requested coordinated release, bump `packages/cli/package.json` and Helm
 `version`/`appVersion` through a reviewed PR to `dev`, then open `dev` → `main`
 and merge with a merge commit after review and green CI. Create/push a matching
 annotated `v<version>` tag at that released `main` commit. The merge triggers Docker
-and, when the chart/workflow changed, Helm publication; the tag triggers npm and
+and, when the chart/workflow changed, Helm publication through
+`scripts/publish-chart.sh`; a new version adds one index entry, and an existing
+version leaves the chart repository unchanged. The tag triggers npm and
 Docker. Image versions omit `v`; npm rejects a tag/package mismatch. Confirm the
 published artifacts after workflows finish, including jobs that skipped publication.
 
