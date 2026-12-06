@@ -48,6 +48,8 @@ To work on this repository, use **Node 22.22+**, the **pnpm** version pinned in
 [`package.json`](package.json), Playwright Chromium and **gitleaks 8.30.1**.
 [Local setup](AGENTS.md#local-development) covers these
 tools and the commit hook. Public builds need no database or credentials.
+Security overrides and their upstream advisories live in
+[`pnpm-workspace.yaml`](pnpm-workspace.yaml).
 
 ## Quick start
 
