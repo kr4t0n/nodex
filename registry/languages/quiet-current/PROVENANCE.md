@@ -107,7 +107,7 @@ The four generic series colors are available categorical paint, not the sequenti
 | -------------------------- | ------------------ | ---------------------------------------------- |
 | `cardPadding`              | `24px`             | E: shared contract; no source token            |
 | `gridGap`                  | `24px`             | E: shared contract; no source token            |
-| `pagePadding`              | `40px`             | E: U89, px-10                                  |
+| `pagePadding`              | `40px`             | E: U76, px-10                                  |
 | `fieldGap`                 | `6px`              | E: shared contract; no source token            |
 | `controlPadding`           | `8px 12px`         | E: shared contract; no source token            |
 | `textareaPadding`          | `10px 16px`        | E: U703, px-4/py-2.5                           |

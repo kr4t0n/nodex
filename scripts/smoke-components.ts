@@ -3,6 +3,10 @@ import {
   checkCurrentConsumer,
 } from './lib/current-consumer.ts';
 import {
+  writeCurrentCalendarLayout,
+  checkCurrentCalendarLayout,
+} from './lib/current-calendar-layout.ts';
+import {
   VIOLET_CONSUMER_SOURCE,
   checkVioletConsumer,
 } from './lib/violet-consumer.ts';
@@ -611,6 +615,7 @@ async function consumerFixture(): Promise<string> {
       path.join(fixture, 'src/current-consumer.tsx'),
       CURRENT_CONSUMER_SOURCE,
     );
+    await writeCurrentCalendarLayout(fixture);
     const violetTokens = await run(
       process.execPath,
       [cli, 'tokens', 'violet-draft'],
@@ -839,6 +844,7 @@ async function consumerFixture(): Promise<string> {
       fixture,
     );
     await run(process.execPath, ['bundle.mjs'], fixture);
+    await run(process.execPath, ['calendar-layout-build.mjs'], fixture);
     await run(
       process.execPath,
       [
@@ -930,6 +936,7 @@ async function checkConsumer(browser: Browser): Promise<void> {
     page.on('console', (message) => {
       if (message.type() === 'error') failures.push(message.text());
     });
+    await checkCurrentCalendarLayout(page, server.origin);
     await page.goto(server.origin);
     await waitForCharts(page);
     const loadedFonts = await page.evaluate(async () => {

@@ -1,13 +1,6 @@
 'use client';
 
-import {
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type RefObject,
-} from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
 import {
   ResponsiveContainer,
   Scatter,
@@ -194,7 +187,6 @@ export function CurrentCalendar({
   const id = useId();
   const regionRef = useRef<HTMLDivElement>(null);
   const keyboardRef = useRef(true);
-  const [width, setWidth] = useState(612);
   const { cells, weeks, months, invalid } = useMemo(() => {
     const dates = data.map((d) => ({
       day: currentDay(d.date),
@@ -252,7 +244,6 @@ export function CurrentCalendar({
     }
     return { cells, weeks, months, invalid: false };
   }, [data, thresholds]);
-  const height = ((width - 36) / weeks) * 7 + 30;
   const labels = [
     '0',
     `≤ ${thresholds[0]}`,
@@ -300,84 +291,83 @@ export function CurrentCalendar({
         aria-label={`${title} calendar`}
       >
         <div
+          className="relative pt-[30px]"
           style={{
             width: `min(100%, ${weeks * 24 + 36}px)`,
             minWidth: weeks * 10 + 36,
-            height,
           }}
         >
-          <ResponsiveContainer
-            width="100%"
-            height="100%"
-            initialDimension={{
-              width: Math.min(612, weeks * 24 + 36),
-              height: 198,
-            }}
-            onResize={(w) => setWidth(w)}
-          >
-            <ScatterChart
-              accessibilityLayer
-              title={title}
-              desc="Sunday through Saturday, one column per week. Zero is grey; a slash means unavailable. Use left and right arrow keys to inspect dates."
-              className={currentChartFocus}
-              margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+          {/* CSS reserves seven square rows plus the axes before hydration or measurement. */}
+          <div style={{ marginLeft: 36, aspectRatio: `${weeks} / 7` }}>
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+              style={{ position: 'absolute', inset: 0 }}
             >
-              <XAxis
-                type="number"
-                dataKey="x"
-                domain={[-0.5, weeks - 0.5]}
-                ticks={months.map((m) => m.x)}
-                tickFormatter={(x: number) =>
-                  months.find((m) => m.x === x)?.label ?? ''
-                }
-                orientation="top"
-                height={30}
-                interval={0}
-                axisLine={false}
-                tickLine={false}
-                tick={{
-                  fill: 'var(--nx-faint)',
-                  fontSize: 'var(--nx-type-axis-size)',
-                }}
-              />
-              <YAxis
-                type="number"
-                dataKey="y"
-                domain={[-0.5, 6.5]}
-                reversed
-                ticks={[1, 3, 5]}
-                tickFormatter={(y: number) =>
-                  ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][y] ?? ''
-                }
-                width={36}
-                axisLine={false}
-                tickLine={false}
-                tick={{
-                  fill: 'var(--nx-faint)',
-                  fontSize: 'var(--nx-type-axis-size)',
-                }}
-              />
-              <Tooltip
-                isAnimationActive={false}
-                cursor={false}
-                content={({ active, payload }) => (
-                  <CalendarTooltip
-                    active={active}
-                    cell={payload?.[0]?.payload as Cell | undefined}
-                    unit={unit}
-                    regionRef={regionRef}
-                    keyboardRef={keyboardRef}
-                  />
-                )}
-              />
-              <Scatter
-                id={id}
-                data={cells}
-                isAnimationActive={false}
-                shape={(props: unknown) => <CalendarCell props={props} />}
-              />
-            </ScatterChart>
-          </ResponsiveContainer>
+              <ScatterChart
+                accessibilityLayer
+                title={title}
+                desc="Sunday through Saturday, one column per week. Zero is grey; a slash means unavailable. Use left and right arrow keys to inspect dates."
+                className={currentChartFocus}
+                margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+              >
+                <XAxis
+                  type="number"
+                  dataKey="x"
+                  domain={[-0.5, weeks - 0.5]}
+                  ticks={months.map((m) => m.x)}
+                  tickFormatter={(x: number) =>
+                    months.find((m) => m.x === x)?.label ?? ''
+                  }
+                  orientation="top"
+                  height={30}
+                  interval={0}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{
+                    fill: 'var(--nx-faint)',
+                    fontSize: 'var(--nx-type-axis-size)',
+                  }}
+                />
+                <YAxis
+                  type="number"
+                  dataKey="y"
+                  domain={[-0.5, 6.5]}
+                  reversed
+                  ticks={[1, 3, 5]}
+                  tickFormatter={(y: number) =>
+                    ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][y] ?? ''
+                  }
+                  width={36}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{
+                    fill: 'var(--nx-faint)',
+                    fontSize: 'var(--nx-type-axis-size)',
+                  }}
+                />
+                <Tooltip
+                  isAnimationActive={false}
+                  cursor={false}
+                  content={({ active, payload }) => (
+                    <CalendarTooltip
+                      active={active}
+                      cell={payload?.[0]?.payload as Cell | undefined}
+                      unit={unit}
+                      regionRef={regionRef}
+                      keyboardRef={keyboardRef}
+                    />
+                  )}
+                />
+                <Scatter
+                  id={id}
+                  data={cells}
+                  isAnimationActive={false}
+                  shape={(props: unknown) => <CalendarCell props={props} />}
+                />
+              </ScatterChart>
+            </ResponsiveContainer>
+          </div>
         </div>
       </div>
       <div
