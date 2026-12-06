@@ -1,0 +1,42 @@
+{
+  "slug": "current-area",
+  "title": "Daily trend",
+  "description": "A curved daily area with numeric dates and gaps for unavailable readings.",
+  "component": "area",
+  "tier": "expressive",
+  "runtime": "react",
+  "library": "recharts",
+  "entry": "component.tsx",
+  "exports": ["CurrentArea"],
+  "props": [
+    {
+      "name": "data",
+      "type": "readonly CurrentAreaDatum[]",
+      "required": true
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "files": ["component.tsx"],
+  "shared": ["current-chart-frame.tsx", "current-date.ts"],
+  "dependencies": ["recharts@3.10.1"],
+  "example": {
+    "entry": "example.tsx",
+    "export": "Example",
+    "width": 660,
+    "height": 300
+  }
+}

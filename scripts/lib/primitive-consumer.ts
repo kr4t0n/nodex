@@ -105,6 +105,8 @@ export function PrimitiveConsumer() {
     <div data-primitive-language="nocturne" data-nocturne className="grid grid-cols-2"><PrimitiveScope id="primitives-nocturne-original" /><PrimitiveScope id="primitives-nocturne-edited" /></div>
     <div data-primitive-language="hearth" data-hearth className="grid grid-cols-2"><PrimitiveScope id="primitives-hearth-original" /><PrimitiveScope id="primitives-hearth-edited" /></div>
     <div data-primitive-language="violet-draft" data-violet className="grid grid-cols-2"><PrimitiveScope id="primitives-violet-draft-original" /><PrimitiveScope id="primitives-violet-draft-edited" /></div>
+    <div data-primitive-language="quiet-current" data-current className="grid grid-cols-2 bg-[var(--nx-bg)] text-[var(--nx-ink)] [font-family:var(--nx-font-sans)] text-[length:var(--nx-type-body-size)]"><PrimitiveScope id="primitives-quiet-current-original" /><PrimitiveScope id="primitives-quiet-current-edited" /></div>
+    <div data-primitive-language="quiet-current-dark" data-current data-nx-mode="dark" className="grid grid-cols-2 bg-[var(--nx-bg)] text-[var(--nx-ink)] [font-family:var(--nx-font-sans)] text-[length:var(--nx-type-body-size)]"><PrimitiveScope id="primitives-quiet-current-dark-original" /><PrimitiveScope id="primitives-quiet-current-dark-edited" /></div>
     <div data-primitive-language="hearth-dark" data-hearth data-nx-mode="dark" className="grid grid-cols-2"><PrimitiveScope id="primitives-hearth-dark-original" /><PrimitiveScope id="primitives-hearth-dark-edited" /></div>
   </section>;
 }
@@ -827,6 +829,8 @@ export async function checkPrimitiveConsumer(page: Page): Promise<void> {
     'hearth',
     'hearth-dark',
     'violet-draft',
+    'quiet-current',
+    'quiet-current-dark',
   ]) {
     const original = page.locator(`#primitives-${language}-original`);
     const edited = page.locator(`#primitives-${language}-edited`);
@@ -1121,6 +1125,6 @@ export async function checkPrimitiveConsumer(page: Page): Promise<void> {
       );
   }
   console.log(
-    'Validated all 24 CLI-delivered primitives in all eight languages, including both Hearth modes: scoped paint/type/UI fonts/texture/spacing/radius/shadows/motion, Sketchbook typography and stable targets, tactile Neo-brutalism actions, native controls, custom picker, modal focus/Escape, and sibling/state isolation.',
+    'Validated all 24 CLI-delivered primitives in all nine languages, including both Hearth and Quiet Current modes: scoped paint/type/UI fonts/texture/spacing/radius/shadows/motion, Sketchbook typography and stable targets, tactile Neo-brutalism actions, native controls, custom picker, modal focus/Escape, and sibling/state isolation.',
   );
 }

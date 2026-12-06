@@ -187,7 +187,8 @@ tokens and keeps neutral starter paint/system fonts; it must not maintain a seco
 hardcoded primitive-token list. The CLI smoke verifies the scaffold against all
 primitive CSS. Consumer smoke delivers all 24 primitives and tests descendant
 overrides, unaffected sibling scopes, retained form state, native keyboard/modal/
-picker behavior and reduced motion in all eight languages, including both Hearth modes.
+picker behavior and reduced motion in all nine languages, including both Hearth
+and Quiet Current modes.
 
 Structural outlines use `color.border`, independently of quiet `color.grid`
 fills. Primary action fill, lettering, border and hover paint have `color.action*`
@@ -319,6 +320,8 @@ real browser rendering and inspect resolved SVG paint, gradient stops and
 screen-space stroke widths. Background knockouts and declared area strokes have
 different semantics from ordinary outlines. Tests include invalid paint and
 scaled strokes so conformance cannot pass merely because a parser skipped them.
+Canonical HSL paint is normalized to RGB for rendered palette comparisons;
+keep source color notation rather than replacing tokens to satisfy a string check.
 Preview readiness accepts all supported SVG mark shapes; a chart composed of
 rectangles and lines need not emit a path or circle before it can be inspected.
 
@@ -382,8 +385,8 @@ reviewed false positives.
   `test` covers invalid contracts/imports, computed paint, transformed strokes,
   published addresses, unchanged content/mtimes, lint coverage and warning failures.
 - `smoke` covers static/interactive previews and all charts/primitives copied into
-  a fresh React/TypeScript/Tailwind app: eight-language scoped tokens (both Hearth
-  modes), stable sketch geometry, Soft Studio/Nocturne geometry and data semantics,
+  a fresh React/TypeScript/Tailwind app: nine-language scoped tokens (both Hearth
+  and Quiet Current modes), stable sketch geometry, Soft Studio/Nocturne geometry and data semantics,
   native forms/keyboard behavior, shadows, button presses and reduced motion.
   Its disposable consumer installs packages over npm; offline previews need no
   CDN scripts or data fetches. Chromium belongs only to build/test environments.
@@ -448,8 +451,10 @@ checks print fresh system-temporary evidence paths; set `NODEX_EVIDENCE_DIR` to
 collect them together. CI's `browser` job uploads `visual-evidence` from its runner
 temporary `nodex-visual-evidence` directory, including light/dark gallery fixtures.
 The consumer job retains complete Violet Draft chart frames and layout
-measurements in `consumer-visual-evidence`. Its smoke log reports keyboard,
-scoped-paint, corner and motion assertions separately.
+measurements in `consumer-visual-evidence`, together with Quiet Current
+light/dark frames, calendar thresholds/gaps, capacity ratios, keyboard inspection
+and scoped paints. Quiet Current charts remain static in both motion preferences.
+The smoke log reports keyboard, scoped-paint, corner and motion assertions.
 Link the artifact in the PR; keep generated evidence outside the checkout.
 
 ## Gallery and preview runtime

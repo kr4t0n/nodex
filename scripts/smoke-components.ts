@@ -1,4 +1,12 @@
 import {
+  CURRENT_CONSUMER_SOURCE,
+  checkCurrentConsumer,
+} from './lib/current-consumer.ts';
+import {
+  writeCurrentCalendarLayout,
+  checkCurrentCalendarLayout,
+} from './lib/current-calendar-layout.ts';
+import {
   VIOLET_CONSUMER_SOURCE,
   checkVioletConsumer,
 } from './lib/violet-consumer.ts';
@@ -294,7 +302,9 @@ async function checkPreviews(browser: Browser): Promise<void> {
             await checkStudioPreviewFit(page.locator('[data-nx-chart]'));
           if (
             item.meta.language === 'nocturne' ||
-            item.meta.language === 'hearth'
+            item.meta.language === 'hearth' ||
+            (item.meta.language === 'quiet-current' &&
+              item.name !== 'current-calendar')
           )
             await checkChartPreviewFit(page.locator('[data-nx-chart]'));
           if (item.name === 'force-graph')
@@ -361,6 +371,7 @@ import { NocturneDistributionConsumer } from './nocturne-distribution-consumer';
 import { NocturneAnalyticalConsumer } from './nocturne-analytical-consumer';
 import { NocturneMatrixConsumer } from './nocturne-matrix-consumer';
 import { VioletConsumer } from './violet-consumer';
+import { CurrentConsumer } from './current-consumer';
 import { BlockBarsConsumer } from './block-bars-consumer';
 import { NeoChartsConsumer } from './neo-charts-consumer';
 import { NeoExtendedConsumer } from './neo-extended-consumer';
@@ -436,6 +447,7 @@ function Consumer() {
     <NocturneAnalyticalConsumer />
     <NocturneMatrixConsumer />
     <VioletConsumer />
+    <CurrentConsumer />
   </main>;
 }
 
@@ -590,6 +602,20 @@ async function consumerFixture(): Promise<string> {
       path.join(fixture, 'src/styles/hearth-tokens.css'),
       scopeTokenCss(hearthTokens, 'hearth', '[data-hearth]'),
     );
+    const currentTokens = await run(
+      process.execPath,
+      [cli, 'tokens', 'quiet-current'],
+      fixture,
+    );
+    await writeFile(
+      path.join(fixture, 'src/styles/current-tokens.css'),
+      scopeTokenCss(currentTokens, 'quiet-current', '[data-current]'),
+    );
+    await writeFile(
+      path.join(fixture, 'src/current-consumer.tsx'),
+      CURRENT_CONSUMER_SOURCE,
+    );
+    await writeCurrentCalendarLayout(fixture);
     const violetTokens = await run(
       process.execPath,
       [cli, 'tokens', 'violet-draft'],
@@ -665,7 +691,7 @@ async function consumerFixture(): Promise<string> {
     );
     await writeFile(
       path.join(fixture, 'src/styles/main.css'),
-      '@import "tailwindcss";\n@import "./nodex-tokens.css";\n@import "./signal-tokens.css";\n@import "./neo-tokens.css";\n@import "./sketchbook-tokens.css";\n@import "./studio-tokens.css";\n@import "./nocturne-tokens.css";\n@import "./hearth-tokens.css";\n@import "./violet-tokens.css";\n@source "../";\n',
+      '@import "tailwindcss";\n@import "./nodex-tokens.css";\n@import "./signal-tokens.css";\n@import "./neo-tokens.css";\n@import "./sketchbook-tokens.css";\n@import "./studio-tokens.css";\n@import "./nocturne-tokens.css";\n@import "./hearth-tokens.css";\n@import "./violet-tokens.css";\n@import "./current-tokens.css";\n@source "../";\n',
     );
     await writeFile(path.join(fixture, 'src/main.tsx'), CONSUMER_SOURCE);
     await writeFile(
@@ -818,6 +844,7 @@ async function consumerFixture(): Promise<string> {
       fixture,
     );
     await run(process.execPath, ['bundle.mjs'], fixture);
+    await run(process.execPath, ['calendar-layout-build.mjs'], fixture);
     await run(
       process.execPath,
       [
@@ -909,6 +936,7 @@ async function checkConsumer(browser: Browser): Promise<void> {
     page.on('console', (message) => {
       if (message.type() === 'error') failures.push(message.text());
     });
+    await checkCurrentCalendarLayout(page, server.origin);
     await page.goto(server.origin);
     await waitForCharts(page);
     const loadedFonts = await page.evaluate(async () => {
@@ -923,6 +951,9 @@ async function checkConsumer(browser: Browser): Promise<void> {
           'Source Sans 3',
           'Archivo',
           'IBM Plex Mono',
+          'Instrument Sans Variable',
+          'Onest Variable',
+          'Fira Code Variable',
         ].map((family) => document.fonts.load(`12px "${family}"`)),
       );
       await document.fonts.ready;
@@ -941,9 +972,13 @@ async function checkConsumer(browser: Browser): Promise<void> {
         'Source Sans 3',
         'Archivo',
         'IBM Plex Mono',
+        'Instrument Sans Variable',
+        'Onest Variable',
+        'Fira Code Variable',
       ].every((family) => loadedFonts.includes(family)),
       'All delivered design-language fonts must load without an external host',
     );
+    await checkCurrentConsumer(page);
     await checkVioletConsumer(page);
     await checkPrimitiveConsumer(page);
     await checkNocturneConsumer(page);

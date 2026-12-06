@@ -1,0 +1,7 @@
+{
+  "slug": "quiet-current",
+  "name": "Quiet Current",
+  "description": "Neutral working surfaces, compact proportional typography and emerald data, in light and dark modes.",
+  "visibility": "public",
+  "featured": ["current-area", "current-calendar", "current-capacity"]
+}

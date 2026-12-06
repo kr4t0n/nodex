@@ -1,0 +1,48 @@
+{
+  "slug": "current-calendar",
+  "title": "Daily activity",
+  "description": "A calendar with caller-owned intensity thresholds, separate zero and unavailable readings.",
+  "component": "calendar-heatmap",
+  "tier": "expressive",
+  "runtime": "react",
+  "library": "recharts",
+  "entry": "component.tsx",
+  "exports": ["CurrentCalendar"],
+  "props": [
+    {
+      "name": "data",
+      "type": "readonly CurrentCalendarDatum[]",
+      "required": true
+    },
+    {
+      "name": "thresholds",
+      "type": "readonly [number, number, number]",
+      "required": true,
+      "description": "Three finite, positive, strictly increasing inclusive upper bounds for the first three active buckets; zero is separate."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "files": ["component.tsx"],
+  "shared": ["current-chart-frame.tsx", "current-date.ts"],
+  "dependencies": ["recharts@3.10.1"],
+  "example": {
+    "entry": "example.tsx",
+    "export": "Example",
+    "width": 720,
+    "height": 250
+  }
+}

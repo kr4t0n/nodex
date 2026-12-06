@@ -285,6 +285,7 @@ export async function checkGalleryModes(
     }
   }
   await checkHearthGallery(browser, origin, evidence);
+  await checkCurrentGallery(browser, origin, evidence);
   await checkGalleryModeLayout(browser, origin, evidence);
   console.log(
     'Gallery modes: active shell/palette, retained native/chart state, keyboard selection, mobile and reduced motion',
@@ -470,6 +471,122 @@ async function checkHearthGallery(
           });
         }
         await page.emulateMedia({ forcedColors: 'none' });
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  }
+}
+
+async function checkCurrentGallery(
+  browser: Browser,
+  origin: string,
+  evidence: string,
+) {
+  for (const width of [1365, 390]) {
+    const page = await browser.newPage({
+      baseURL: origin,
+      viewport: { width, height: 900 },
+      reducedMotion: 'reduce',
+    });
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    try {
+      for (const suffix of ['', '/current-area', '/input']) {
+        await page.goto(`/l/quiet-current${suffix}`);
+        if (!suffix)
+          await expect(
+            page
+              .getByRole('complementary', { name: 'Language tokens' })
+              .locator('svg line'),
+          ).toHaveCount(3);
+        const mode = page.getByRole('switch', {
+          name: 'Dark mode',
+          exact: true,
+        });
+        const chart = page.locator(
+          '[data-nx-preview="quiet-current/current-area"]',
+        );
+        const input = page
+          .locator('[data-nx-preview="shared/input"]')
+          .getByRole('searchbox', { name: 'Search components' });
+        const isInput = suffix === '/input';
+        const target = isInput ? input : chart.locator('svg.recharts-surface');
+        if (isInput) await input.fill('Preserved Quiet Current state');
+        else {
+          await chart.scrollIntoViewIfNeeded();
+          await expect(chart).toHaveAttribute(
+            'data-nx-preview-state',
+            'ready',
+            { timeout: 20_000 },
+          );
+          await target.focus();
+          await target.press('ArrowRight');
+          await expect(chart.getByRole('status')).toContainText('Jan 2, 2026');
+        }
+        const saved = await target.elementHandle();
+        for (const selection of ['light', 'dark']) {
+          await mode.scrollIntoViewIfNeeded();
+          await mode.focus();
+          await page.keyboard.press('Shift+Tab');
+          await page.keyboard.press('Tab');
+          if (selection === 'dark') await page.keyboard.press('Space');
+          const label = suffix.slice(1) || 'gallery';
+          await checkModeSwitch(
+            page,
+            selection === 'dark',
+            path.join(
+              evidence,
+              `current-${label}-switch-${selection}-${width}.json`,
+            ),
+          );
+          await expect(page.locator('html')).toHaveCSS(
+            'color-scheme',
+            selection,
+          );
+          assert(await target.evaluate((n, saved) => n === saved, saved));
+          if (isInput)
+            await expect(input).toHaveValue('Preserved Quiet Current state');
+          else
+            await expect(chart.locator('.recharts-area-curve')).toHaveCSS(
+              'stroke',
+              selection === 'light' ? 'rgb(4, 120, 87)' : 'rgb(52, 211, 153)',
+            );
+          await page.evaluate(() => document.fonts.ready.then(() => undefined));
+          await page.screenshot({
+            path: path.join(
+              evidence,
+              `current-${label}-${selection}-${width}.png`,
+            ),
+          });
+          await target.scrollIntoViewIfNeeded();
+          await page.screenshot({
+            path: path.join(
+              evidence,
+              `current-${label}-specimen-${selection}-${width}.png`,
+            ),
+          });
+          assert(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+          );
+        }
+        if (!isInput) {
+          await target.focus();
+          await target.press('ArrowRight');
+          await expect(chart.getByRole('status')).toContainText('Jan 3, 2026');
+        }
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        if (!isInput)
+          assert.equal(
+            await chart.evaluate(
+              (n) => n.getAnimations({ subtree: true }).length,
+            ),
+            0,
+          );
       }
       assert.deepEqual(errors, []);
     } finally {

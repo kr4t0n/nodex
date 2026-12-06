@@ -1,0 +1,42 @@
+{
+  "slug": "current-capacity",
+  "title": "Capacity",
+  "description": "Aligned capacity tracks with exact readings and explicit over-capacity values.",
+  "component": "bar",
+  "tier": "expressive",
+  "runtime": "react",
+  "library": "recharts",
+  "entry": "component.tsx",
+  "exports": ["CurrentCapacity"],
+  "props": [
+    {
+      "name": "data",
+      "type": "readonly CurrentCapacityDatum[]",
+      "required": true
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "files": ["component.tsx"],
+  "shared": ["current-chart-frame.tsx"],
+  "dependencies": ["recharts@3.10.1"],
+  "example": {
+    "entry": "example.tsx",
+    "export": "Example",
+    "width": 660,
+    "height": 330
+  }
+}
