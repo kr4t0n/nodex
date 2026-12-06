@@ -310,3 +310,55 @@ test('all generated scopes isolate modes, nested boundaries and descendant overr
     await browser.close();
   }
 });
+
+test('HSL source palettes match browser RGB in both modes without accepting other paint', async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  try {
+    for (const color of [
+      'hsl(0 0% 32.2%)',
+      'hsl(0 0% 4%)',
+      'hsl(158 64% 52%)',
+      'hsl(-202deg 64% 52%)',
+      'hsla(158, 64%, 52%, .5)',
+      'hsl(.5turn 100% 50%)',
+    ]) {
+      await page.setContent(
+        `<svg><rect width="20" height="20" fill="${color}" /></svg>`,
+      );
+      const fill = await page
+        .locator('rect')
+        .evaluate((node) => getComputedStyle(node).fill);
+      const palette = {
+        color: { bg: color },
+        ramp: { steps: ['#000000', '#FFFFFF'] },
+        modes: {
+          dark: {
+            color: { bg: color },
+            ramp: { steps: ['#000000', '#FFFFFF'] },
+          },
+        },
+        stroke: { lineMax: 2 },
+      };
+      for (const mode of ['light', 'dark'] as const) {
+        const rules = rulesFromTokens(palette, mode);
+        assert.deepEqual(
+          lintRendered(
+            [{ tag: 'rect', fill, stroke: 'none', strokeWidth: 0 }],
+            rules,
+          ),
+          [],
+          `${mode}: ${color}`,
+        );
+        assert(
+          lintRendered(
+            [{ tag: 'rect', fill: '#FF00FF', stroke: 'none', strokeWidth: 0 }],
+            rules,
+          ).some((finding) => finding.rule === 'palette'),
+        );
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});

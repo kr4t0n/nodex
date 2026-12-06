@@ -135,7 +135,7 @@ export function lintSource(source: Source, rules: LanguageRules): Finding[] {
   return findings;
 }
 
-/** Normalize browser RGB and token hex colors to a comparable opaque hex. */
+/** Normalize browser RGB and token hex/HSL colors to a comparable opaque hex. */
 export function normalizeColor(color: string): string | undefined {
   const value = color.trim().toLowerCase();
   if (!value || value === 'none' || value === 'transparent') return undefined;
@@ -164,6 +164,39 @@ export function normalizeColor(color: string): string | undefined {
         Math.round(Number(channel)).toString(16).padStart(2, '0'),
       )
       .join('')}`.toUpperCase();
+  }
+  const hsl =
+    /^hsla?\(\s*([-+\d.e]+)(deg|grad|rad|turn)?[,\s]+([-+\d.e]+)%[,\s]+([-+\d.e]+)%(?:\s*[,/]\s*([-+\d.e]+)%?)?\s*\)$/.exec(
+      value,
+    );
+  if (
+    hsl &&
+    [hsl[1], hsl[3], hsl[4], hsl[5] ?? '1'].every((n) =>
+      Number.isFinite(Number(n)),
+    )
+  ) {
+    if (hsl[5] !== undefined && Number(hsl[5]) <= 0) return undefined;
+    const unit = hsl[2];
+    const degrees =
+      Number(hsl[1]) *
+      (unit === 'turn'
+        ? 360
+        : unit === 'rad'
+          ? 180 / Math.PI
+          : unit === 'grad'
+            ? 0.9
+            : 1);
+    const hue = ((degrees % 360) + 360) % 360;
+    const saturation = Math.min(100, Math.max(0, Number(hsl[3]))) / 100;
+    const lightness = Math.min(100, Math.max(0, Number(hsl[4]))) / 100;
+    const amplitude = saturation * Math.min(lightness, 1 - lightness);
+    const channels = [0, 8, 4].map((offset) => {
+      const k = (offset + hue / 30) % 12;
+      return Math.round(
+        255 * (lightness - amplitude * Math.max(-1, Math.min(k - 3, 9 - k, 1))),
+      );
+    });
+    return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`.toUpperCase();
   }
   // Unknown output is reported rather than accepted as though it were a token.
   return value;
